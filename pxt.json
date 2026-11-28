@@ -1,0 +1,24 @@
+{
+    "name": "robo-code",
+    "version": "0.0.1",
+    "description": "ロボくんと プログラミング — ステップアップ式の MakeCode Arcade 教材",
+    "dependencies": {
+        "device": "*"
+    },
+    "files": [
+        "README.md",
+        "robot.ts",
+        "main.ts",
+        "skillmap.md",
+        "lesson1-1.md",
+        "lesson1-2.md",
+        "lesson1-3.md",
+        "lesson1-4.md",
+        "lesson1-5.md"
+    ],
+    "testFiles": [],
+    "supportedTargets": [
+        "arcade"
+    ],
+    "preferredEditor": "tsprj"
+}
