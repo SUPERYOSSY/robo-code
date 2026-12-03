@@ -4,7 +4,18 @@
  * マップの記号:
  *   # = かべ   . = ゆか   S = スタート   G = ゴール   (スペース) = 何もない
  */
-//% color="#ff8c1a" icon="" block="ロボット" weight=100
+
+/** ロボくんから 見た 向き */
+enum RobotSide {
+    //% block="まえ"
+    Front = 0,
+    //% block="みぎ"
+    Right = 1,
+    //% block="ひだり"
+    Left = 3
+}
+
+//% color="#ff8c1a" icon="" block="ロボット" weight=100
 namespace robot {
     const CELL = 16
     const TOP = 16 // 上の HUD の高さ
@@ -13,22 +24,36 @@ namespace robot {
     const DX = [0, 1, 0, -1]
     const DY = [-1, 0, 1, 0]
 
+    /** めいろ 1つぶん: マップ, 最初の向き, おてほんの うごき数 */
+    class Maze {
+        constructor(public map: string[], public dir: number, public best: number) { }
+    }
+
+    /**
+     * ステージ: めいろが 1つ なら ふつうの ステージ。
+     * 2つ いじょう なら、おなじ プログラムで ぜんぶの めいろを じゅんばんに とく。
+     */
     class Stage {
-        constructor(public name: string, public map: string[], public dir: number, public best: number) { }
+        constructor(public name: string, public mazes: Maze[]) { }
+    }
+
+    function one(name: string, map: string[], dir: number, best: number): Stage {
+        return new Stage(name, [new Maze(map, dir, best)])
     }
 
     const STAGES: Stage[] = [
-        new Stage("1-1", [
+        // ---- ステージ1 じゅんばん ----
+        one("1-1", [
             "######",
             "#S..G#",
             "######"
         ], 1, 3),
-        new Stage("1-2", [
+        one("1-2", [
             "#########",
             "#S.....G#",
             "#########"
         ], 1, 6),
-        new Stage("1-3", [
+        one("1-3", [
             "#####",
             "#S..#",
             "###.#",
@@ -36,33 +61,166 @@ namespace robot {
             "###G#",
             "#####"
         ], 1, 6),
-        new Stage("1-4", [
+        one("1-4", [
             "#######",
             "###..G#",
             "###.###",
             "#S..###",
             "#######"
         ], 1, 8),
-        new Stage("1-5", [
+        one("1-5", [
             "#########",
             "#S....#G#",
             "##.##.#.#",
             "#####.#.#",
             "#####...#",
             "#########"
-        ], 1, 15)
+        ], 1, 15),
+        // ---- ステージ2 くりかえし ----
+        one("2-1", [
+            "##########",
+            "#S......G#",
+            "##########"
+        ], 1, 7),
+        one("2-2", [
+            "#######",
+            "#S.####",
+            "##..###",
+            "###..##",
+            "####.G#",
+            "#######"
+        ], 1, 13),
+        one("2-3", [
+            "#########",
+            "#S......#",
+            "#######.#",
+            "#######.#",
+            "#######G#",
+            "#########"
+        ], 1, 10),
+        one("2-4", [
+            "######",
+            "#S...#",
+            "####.#",
+            "####.#",
+            "#G...#",
+            "######"
+        ], 1, 11),
+        one("2-5", [
+            "##########",
+            "#S..######",
+            "###...####",
+            "#####...##",
+            "#######.G#",
+            "##########"
+        ], 1, 16),
+        // ---- ステージ3 もし（1つの プログラムで 3つの めいろ）----
+        new Stage("3-1", [
+            new Maze([
+                "#######",
+                "#S...G#",
+                "#######"
+            ], 1, 4),
+            new Maze([
+                "##########",
+                "#S......G#",
+                "##########"
+            ], 1, 7),
+            new Maze([
+                "#####",
+                "#S.G#",
+                "#####"
+            ], 1, 2)
+        ]),
+        new Stage("3-2", [
+            new Maze([
+                "######",
+                "#S..##",
+                "###.##",
+                "###G##",
+                "######"
+            ], 1, 5),
+            new Maze([
+                "#########",
+                "#S.....##",
+                "######.##",
+                "######.##",
+                "######G##",
+                "#########"
+            ], 1, 9),
+            new Maze([
+                "######",
+                "#S...#",
+                "####.#",
+                "#G...#",
+                "######"
+            ], 1, 10)
+        ]),
+        new Stage("3-3", [
+            new Maze([
+                "######",
+                "###G##",
+                "###.##",
+                "#S..##",
+                "######"
+            ], 1, 5),
+            new Maze([
+                "#######",
+                "###..G#",
+                "###.###",
+                "#S..###",
+                "#######"
+            ], 1, 8),
+            new Maze([
+                "##########",
+                "#S..######",
+                "###.######",
+                "###.....G#",
+                "##########"
+            ], 1, 11)
+        ]),
+        new Stage("3-4", [
+            new Maze([
+                "##########",
+                "#S.....#G#",
+                "######.#.#",
+                "######...#",
+                "##########"
+            ], 1, 14),
+            new Maze([
+                "########",
+                "#S######",
+                "#.######",
+                "#.....##",
+                "#####G##",
+                "########"
+            ], 2, 9),
+            new Maze([
+                "##########",
+                "#...#...G#",
+                "#.#.#.####",
+                "#S#...####",
+                "##########"
+            ], 0, 18)
+        ])
     ]
 
     let stage: Stage = STAGES[0]
+    let maze: Maze = stage.mazes[0]
+    let mazeNo = 0
     let rx = 0
     let ry = 0
     let dir = 1
     let ox = 0
     let oy = 0
-    let steps = 0
-    let finished = false
+    let steps = 0          // ぜんぶの めいろで うごいた 回数
+    let mazeStart = 0      // この めいろを はじめた ときの steps
+    let finished = false   // この めいろは おわった（ゴール または しっぱい）
+    let reached = false    // ゴールに ついた
+    let failed = false     // かべに ぶつかった など
     let runHandler: () => void = null
     let bot: Sprite = null
+    let hudSprite: Sprite = null
     let botImages: Image[] = []
     let hud: Image = null
 
@@ -70,10 +228,16 @@ namespace robot {
 
     /**
      * ステージを えらぶ (チュートリアルの かくしコードで つかう)
+     * 1〜5 は ステージ1、21 なら「2-1」、34 なら「3-4」
      */
     //% blockHidden=true
     export function setStage(no: number) {
-        if (no >= 1 && no <= STAGES.length) stage = STAGES[no - 1]
+        if (no >= 11) {
+            const name = Math.idiv(no, 10) + "-" + (no % 10)
+            for (const s of STAGES) if (s.name == name) stage = s
+        } else if (no >= 1 && no <= STAGES.length) {
+            stage = STAGES[no - 1]
+        }
     }
 
     // ---------- 子どもが つかう ブロック ----------
@@ -97,7 +261,7 @@ namespace robot {
         countStep()
         const nx = rx + DX[dir]
         const ny = ry + DY[dir]
-        if (isWall(nx, ny)) {
+        if (blocked(nx, ny)) {
             bump()
             fail("かべに\nぶつかった！")
             return
@@ -111,8 +275,10 @@ namespace robot {
         rx = nx
         ry = ny
         music.footstep.play()
-        if (cellAt(rx, ry) == "G") win()
-        else pause(80)
+        if (cellAt(rx, ry) == "G") {
+            reached = true
+            finished = true
+        } else pause(80)
     }
 
     /**
@@ -133,6 +299,45 @@ namespace robot {
         turn(3)
     }
 
+    /**
+     * ゴールに つくまで、中の ブロックを なんども くりかえす
+     */
+    //% blockId=robot_until_goal block="ゴールに つくまで くりかえす"
+    //% handlerStatement=1
+    //% weight=60
+    export function untilGoal(handler: () => void) {
+        let idle = 0
+        while (!finished) {
+            const before = steps
+            handler()
+            if (finished) break
+            // うごかないまま くりかえしていたら とめる（シミュレーターが かたまらないように）
+            if (steps == before) {
+                idle++
+                if (idle >= 20) {
+                    fail("ロボくんが\nうごかないよ")
+                    break
+                }
+            } else idle = 0
+            // ぐるぐる まわって いたら とめる（おてほんの 2ばい + 10）
+            if (steps - mazeStart > maze.best * 2 + 10) {
+                fail("うごきが\n多すぎるよ")
+                break
+            }
+            pause(1)
+        }
+    }
+
+    /**
+     * ロボくんから 見て、その 向きの となりが かべなら「真」
+     */
+    //% blockId=robot_is_wall block="%side|が かべ"
+    //% weight=50
+    export function isWall(side: RobotSide): boolean {
+        const d = (dir + side) % 4
+        return blocked(rx + DX[d], ry + DY[d])
+    }
+
     // ---------- ここから下は 中のしくみ ----------
 
     function turn(delta: number) {
@@ -151,13 +356,13 @@ namespace robot {
     }
 
     function cellAt(x: number, y: number): string {
-        if (y < 0 || y >= stage.map.length) return " "
-        const row = stage.map[y]
+        if (y < 0 || y >= maze.map.length) return " "
+        const row = maze.map[y]
         if (x < 0 || x >= row.length) return " "
         return row.charAt(x)
     }
 
-    function isWall(x: number, y: number): boolean {
+    function blocked(x: number, y: number): boolean {
         const c = cellAt(x, y)
         return c == "#" || c == " "
     }
@@ -175,14 +380,20 @@ namespace robot {
         music.thump.play()
     }
 
+    function totalBest(): number {
+        let n = 0
+        for (const m of stage.mazes) n += m.best
+        return n
+    }
+
     function starCount(): number {
-        if (steps <= stage.best) return 3
-        if (steps <= stage.best + 2) return 2
+        const best = totalBest()
+        if (steps <= best) return 3
+        if (steps <= best + 2) return 2
         return 1
     }
 
     function win() {
-        finished = true
         const stars = starCount()
         music.powerUp.play()
         effects.confetti.startScreenEffect(1500)
@@ -197,11 +408,29 @@ namespace robot {
             if (i < stars) music.baDing.play()
             pause(300)
         }
-        let msg = "ゴール！ ほし " + stars + "こ"
+        let msg = stage.mazes.length > 1 ? "ぜんぶ クリア！" : "ゴール！"
+        msg += " ほし " + stars + "こ"
         if (stars < 3) msg += "\nうごきを へらせるかな？"
         else msg += "\nかんぺき！"
         game.showLongText(msg, DialogLayout.Bottom)
         game.over(true)
+    }
+
+    // めいろを 1つ クリアした ときの おいわい（つぎの めいろへ すすむ）
+    function mazeCleared() {
+        music.baDing.play()
+        bot.startEffect(effects.hearts, 600)
+        const text = "めいろ " + (mazeNo + 1) + " クリア！"
+        const jp = image.getFontForText(text)
+        const img = image.create(160, jp.charHeight + 8)
+        img.fill(15)
+        img.drawRect(0, 0, 160, img.height, 5)
+        img.print(text, Math.idiv(160 - text.length * jp.charWidth, 2), 4, 5, jp)
+        const banner = sprites.create(img, SpriteKind.Food)
+        banner.setPosition(80, 64)
+        banner.z = 300
+        pause(1500)
+        banner.destroy()
     }
 
     const STAR = [
@@ -228,7 +457,9 @@ namespace robot {
 
     function fail(reason: string) {
         finished = true
+        failed = true
         pause(400)
+        if (stage.mazes.length > 1) reason = "めいろ " + (mazeNo + 1) + " で\n" + reason
         game.showLongText(reason + "\nなおして\nもういちど！", DialogLayout.Center)
         // おなじ プログラムを くりかえし うごかしても いみが ないので、ここで とまる。
         // ブロックを かえると シミュレーターが じどうで さいしょから うごく。
@@ -240,6 +471,15 @@ namespace robot {
         const jp = image.getFontForText("ステージ")
         hud.print("ステージ", 3, 2, 1, jp)
         hud.print(stage.name, 54, 5, 1, image.font8)
+        // めいろが いくつも ある ときは、いま どれか を □ で しめす
+        const n = stage.mazes.length
+        if (n > 1) {
+            for (let i = 0; i < n; i++) {
+                const x = 76 + i * 7
+                if (i < mazeNo) hud.fillRect(x, 5, 5, 6, 5)
+                else hud.drawRect(x, 5, 5, 6, i == mazeNo ? 1 : 11)
+            }
+        }
         hud.print("うごき", 100, 2, 5, jp)
         hud.print("" + steps, 140, 5, 5, image.font8)
     }
@@ -275,9 +515,9 @@ namespace robot {
     function drawStage() {
         const bg = image.create(160, 120)
         bg.fill(9)
-        const h = stage.map.length
+        const h = maze.map.length
         let w = 0
-        for (const row of stage.map) w = Math.max(w, row.length)
+        for (const row of maze.map) w = Math.max(w, row.length)
         ox = Math.idiv(160 - w * CELL, 2)
         oy = TOP + Math.idiv(120 - TOP - h * CELL, 2)
         for (let y = 0; y < h; y++) {
@@ -304,34 +544,58 @@ namespace robot {
             }
         }
         scene.setBackgroundImage(bg)
-        hud = image.create(160, TOP)
-        const hudSprite = sprites.create(hud, SpriteKind.Food)
-        hudSprite.setPosition(80, TOP / 2)
-        hudSprite.z = 100
+        if (!hudSprite) {
+            hud = image.create(160, TOP)
+            hudSprite = sprites.create(hud, SpriteKind.Food)
+            hudSprite.setPosition(80, TOP / 2)
+            hudSprite.z = 100
+        }
+    }
+
+    // めいろ を 1つ じゅんび する
+    function setupMaze(no: number) {
+        mazeNo = no
+        maze = stage.mazes[no]
+        if (bot) bot.destroy()
+        drawStage()
+        dir = maze.dir
+        bot = sprites.create(botImages[dir], SpriteKind.Player)
+        bot.setPosition(ox + rx * CELL + CELL / 2, oy + ry * CELL + CELL / 2)
+        bot.z = 10
+        finished = false
+        reached = false
+        mazeStart = steps
+        drawHud()
     }
 
     function start() {
         buildRobotImages()
-        drawStage()
-        dir = stage.dir
-        bot = sprites.create(botImages[dir], SpriteKind.Player)
-        bot.setPosition(ox + rx * CELL + CELL / 2, oy + ry * CELL + CELL / 2)
-        bot.z = 10
         steps = 0
-        drawHud()
+        setupMaze(0)
         pause(800)
         if (!runHandler) {
             game.showLongText("「ロボットを\nうごかす」\nブロックを\nつかってね", DialogLayout.Center)
             return
         }
-        runHandler()
-        if (finished) return
-        if (steps == 0) {
-            // まだ ブロックが 入っていない ときは しからない
-            game.showLongText("ブロックを\n入れて\nうごかそう！", DialogLayout.Center)
-            return
+        for (let i = 0; i < stage.mazes.length; i++) {
+            if (i > 0) {
+                setupMaze(i)
+                pause(600)
+            }
+            runHandler()
+            if (failed) return
+            if (!reached) {
+                if (steps == 0) {
+                    // まだ ブロックが 入っていない ときは しからない
+                    game.showLongText("ブロックを\n入れて\nうごかそう！", DialogLayout.Center)
+                    return
+                }
+                fail("ゴールまで\nとどかなかった")
+                return
+            }
+            if (i < stage.mazes.length - 1) mazeCleared()
         }
-        fail("ゴールまで\nとどかなかった")
+        win()
     }
 
     // main.ts の コードが ぜんぶ よまれてから スタートする
