@@ -202,7 +202,65 @@ namespace robot {
                 "#S#...####",
                 "##########"
             ], 0, 18)
-        ])
+        ]),
+        // ---- ステージ4 関数（* = ほうせき。ぜんぶ ひろうと ゴールが あく）----
+        one("4-1", [
+            "#######",
+            "#S...G#",
+            "###.###",
+            "###*###",
+            "#######"
+        ], 1, 12),
+        one("4-2", [
+            "#########",
+            "#S.....G#",
+            "##.##.###",
+            "##*##*###",
+            "#########"
+        ], 1, 22),
+        one("4-3", [
+            "##########",
+            "#S......G#",
+            "##.#.##.##",
+            "##*#*##*##",
+            "##########"
+        ], 1, 31),
+        one("4-4", [
+            "#########",
+            "#S.....G#",
+            "##.#.#.##",
+            "##*#*#*##",
+            "#########"
+        ], 1, 30),
+        one("4-5", [
+            "##########",
+            "##*###*###",
+            "#S......G#",
+            "###*###*##",
+            "##########"
+        ], 1, 31),
+        // ---- ステージ5 へんすう（うずまき）----
+        one("5-1", [
+            "#.....G#",
+            "#.######",
+            "#.#S.###",
+            "#.##.###",
+            "#....###"
+        ], 1, 19),
+        one("5-2", [
+            "#.....S#",
+            "#.######",
+            "#.#G.###",
+            "#.##.###",
+            "#....###"
+        ], 3, 19),
+        one("5-3", [
+            "#......G#",
+            "#.#######",
+            "#.#S..###",
+            "#.###.###",
+            "#.....###"
+        ], 1, 22)
     ]
 
     let stage: Stage = STAGES[0]
@@ -223,6 +281,12 @@ namespace robot {
     let hudSprite: Sprite = null
     let botImages: Image[] = []
     let hud: Image = null
+    // ほうせき（マップの *）。ぜんぶ ひろうと ゴールの かぎが あく
+    let gems: Sprite[] = []
+    let gemX: number[] = []
+    let gemY: number[] = []
+    let gemsLeft = 0
+    let lock: Sprite = null
 
     // ---------- ステージの準備 (かくしコード用) ----------
 
@@ -275,7 +339,9 @@ namespace robot {
         rx = nx
         ry = ny
         music.footstep.play()
-        if (cellAt(rx, ry) == "G") {
+        pickGem()
+        // ゴールは ほうせきを ぜんぶ ひろうまで あかない（とおりすぎる だけ）
+        if (cellAt(rx, ry) == "G" && gemsLeft == 0) {
             reached = true
             finished = true
         } else pause(80)
@@ -348,6 +414,93 @@ namespace robot {
         bot.setImage(botImages[dir])
         music.knock.play()
         pause(250)
+    }
+
+    // いまの マスに ほうせきが あれば ひろう
+    function pickGem() {
+        for (let i = 0; i < gems.length; i++) {
+            if (gems[i] && gemX[i] == rx && gemY[i] == ry) {
+                gems[i].destroy(effects.halo, 300)
+                gems[i] = null
+                gemsLeft--
+                music.baDing.play()
+                drawHud()
+                if (gemsLeft == 0 && lock) {
+                    // ゴールの かぎが あく
+                    lock.destroy(effects.fire, 300)
+                    lock = null
+                    music.magicWand.play()
+                }
+            }
+        }
+    }
+
+    const GEM = [
+        "....6....",
+        "...696...",
+        "..69196..",
+        ".6991996.",
+        "699999996",
+        ".6999996.",
+        "..69996..",
+        "...696...",
+        "....6...."
+    ]
+
+    const LOCK = [
+        "..bbbb..",
+        ".b....b.",
+        ".b....b.",
+        "ffffffff",
+        "f555555f",
+        "f55ff55f",
+        "f55ff55f",
+        "f555555f",
+        "ffffffff"
+    ]
+
+    function picture(rows: string[]): Image {
+        const im = image.create(rows[0].length, rows.length)
+        for (let y = 0; y < rows.length; y++)
+            for (let x = 0; x < rows[y].length; x++) {
+                const c = rows[y].charAt(x)
+                if (c != ".") im.setPixel(x, y, "0123456789abcdef".indexOf(c))
+            }
+        return im
+    }
+
+    // ほうせきと、ゴールの かぎを おく
+    function placeGems() {
+        for (const g of gems) if (g) g.destroy()
+        if (lock) lock.destroy()
+        gems = []
+        gemX = []
+        gemY = []
+        lock = null
+        let gx = 0
+        let gy = 0
+        for (let y = 0; y < maze.map.length; y++) {
+            for (let x = 0; x < maze.map[y].length; x++) {
+                const c = cellAt(x, y)
+                if (c == "*") {
+                    const g = sprites.create(picture(GEM), SpriteKind.Food)
+                    g.setPosition(ox + x * CELL + CELL / 2, oy + y * CELL + CELL / 2)
+                    g.z = 5
+                    gems.push(g)
+                    gemX.push(x)
+                    gemY.push(y)
+                } else if (c == "G") {
+                    gx = x
+                    gy = y
+                }
+            }
+        }
+        gemsLeft = gems.length
+        if (gemsLeft > 0) {
+            lock = sprites.create(picture(LOCK), SpriteKind.Food)
+            lock.setPosition(ox + gx * CELL + CELL / 2 + 3, oy + gy * CELL + CELL / 2 + 3)
+            lock.z = 6
+        }
     }
 
     function countStep() {
@@ -479,6 +632,10 @@ namespace robot {
                 if (i < mazeNo) hud.fillRect(x, 5, 5, 6, 5)
                 else hud.drawRect(x, 5, 5, 6, i == mazeNo ? 1 : 11)
             }
+        } else if (gems.length > 0) {
+            // のこりの ほうせきの かず
+            hud.drawTransparentImage(picture(GEM), 74, 3)
+            hud.print("" + gemsLeft, 85, 5, 9, image.font8)
         }
         hud.print("うごき", 100, 2, 5, jp)
         hud.print("" + steps, 140, 5, 5, image.font8)
@@ -562,6 +719,7 @@ namespace robot {
         bot = sprites.create(botImages[dir], SpriteKind.Player)
         bot.setPosition(ox + rx * CELL + CELL / 2, oy + ry * CELL + CELL / 2)
         bot.z = 10
+        placeGems()
         finished = false
         reached = false
         mazeStart = steps
@@ -590,7 +748,8 @@ namespace robot {
                     game.showLongText("ブロックを\n入れて\nうごかそう！", DialogLayout.Center)
                     return
                 }
-                fail("ゴールまで\nとどかなかった")
+                if (gemsLeft > 0) fail("ほうせきが\nあと " + gemsLeft + "こ\nのこってるよ")
+                else fail("ゴールまで\nとどかなかった")
                 return
             }
             if (i < stage.mazes.length - 1) mazeCleared()
