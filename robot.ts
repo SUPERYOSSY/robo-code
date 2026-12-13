@@ -613,9 +613,29 @@ namespace robot {
         failed = true
         pause(400)
         if (stage.mazes.length > 1) reason = "めいろ " + (mazeNo + 1) + " で\n" + reason
-        game.showLongText(reason + "\nなおして\nもういちど！", DialogLayout.Center)
+        notice(reason, 2)
         // おなじ プログラムを くりかえし うごかしても いみが ないので、ここで とまる。
         // ブロックを かえると シミュレーターが じどうで さいしょから うごく。
+    }
+
+    // がめんの 下に 小さな おしらせを 出して、すこし したら けす。
+    // めいろを 見ながら ブロックを なおせるように、ボタンで とじる ウィンドウは つかわない。
+    function notice(text: string, border: number) {
+        const lines = text.split("\n")
+        const jp = image.getFontForText(text)
+        const lh = jp.charHeight + 2
+        let w = 0
+        for (const l of lines) w = Math.max(w, l.length * jp.charWidth)
+        const img = image.create(Math.min(160, w + 12), lines.length * lh + 6)
+        img.fill(15)
+        img.drawRect(0, 0, img.width, img.height, border)
+        for (let i = 0; i < lines.length; i++)
+            img.print(lines[i], Math.idiv(img.width - lines[i].length * jp.charWidth, 2), 4 + i * lh, 1, jp)
+        const s = sprites.create(img, SpriteKind.Food)
+        s.setPosition(80, 120 - Math.idiv(img.height, 2) - 2)
+        s.z = 300
+        pause(2500)
+        s.destroy()
     }
 
     function drawHud() {
@@ -732,7 +752,7 @@ namespace robot {
         setupMaze(0)
         pause(800)
         if (!runHandler) {
-            game.showLongText("「ロボットを\nうごかす」\nブロックを\nつかってね", DialogLayout.Center)
+            notice("「ロボットを うごかす」\nブロックを つかってね", 5)
             return
         }
         for (let i = 0; i < stage.mazes.length; i++) {
@@ -745,7 +765,7 @@ namespace robot {
             if (!reached) {
                 if (steps == 0) {
                     // まだ ブロックが 入っていない ときは しからない
-                    game.showLongText("ブロックを\n入れて\nうごかそう！", DialogLayout.Center)
+                    notice("ブロックを 入れて\nうごかそう！", 5)
                     return
                 }
                 if (gemsLeft > 0) fail("ほうせきが\nあと " + gemsLeft + "こ\nのこってるよ")
