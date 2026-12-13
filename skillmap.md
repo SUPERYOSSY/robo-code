@@ -12,9 +12,8 @@
 
 ## stage1
 
-* name: じゅんばん → くりかえし → もし → 関数 → へんすう
-* layout: manual
-* description: 1段目は じゅんばん、2段目は くりかえし、3段目は もし、4段目は 関数（ブロックを まとめて なまえを つける）、5段目は へんすう（かずを 入れる はこ）。へびの ように つながった みちを すすもう。
+* name: ステージ1 じゅんばん
+* description: ブロックは 上から じゅんばんに うごくよ。「まえに すすむ」「みぎを むく」「ひだりを むく」を ならべて ゴールしよう。
 
 ### lesson1-1
 
@@ -23,7 +22,6 @@
 * type: tutorial
 * url: https://github.com/SUPERYOSSY/robo-code/lesson1-1
 * imageurl: https://raw.githubusercontent.com/SUPERYOSSY/robo-code/main/images/card-robo.png
-* position: 0 0
 * tags: まえに すすむ
 * next: lesson1-2
 
@@ -34,7 +32,6 @@
 * type: tutorial
 * url: https://github.com/SUPERYOSSY/robo-code/lesson1-2
 * imageurl: https://raw.githubusercontent.com/SUPERYOSSY/robo-code/main/images/card-robo.png
-* position: 1 0
 * tags: まえに すすむ
 * next: lesson1-3
 
@@ -45,7 +42,6 @@
 * type: tutorial
 * url: https://github.com/SUPERYOSSY/robo-code/lesson1-3
 * imageurl: https://raw.githubusercontent.com/SUPERYOSSY/robo-code/main/images/card-robo.png
-* position: 2 0
 * tags: みぎを むく
 * next: lesson1-4
 
@@ -56,7 +52,6 @@
 * type: tutorial
 * url: https://github.com/SUPERYOSSY/robo-code/lesson1-4
 * imageurl: https://raw.githubusercontent.com/SUPERYOSSY/robo-code/main/images/card-robo.png
-* position: 3 0
 * tags: ひだりを むく
 * next: lesson1-5
 
@@ -67,9 +62,12 @@
 * type: tutorial
 * url: https://github.com/SUPERYOSSY/robo-code/lesson1-5
 * imageurl: https://raw.githubusercontent.com/SUPERYOSSY/robo-code/main/images/card-robo.png
-* position: 4 0
 * tags: チャレンジ
-* next: lesson2-1
+
+## stage2
+
+* name: ステージ2 くりかえし
+* description: おなじ うごきは「くりかえし」で まとめよう。ブロックが ぐっと へるよ。
 
 ### lesson2-1
 
@@ -78,7 +76,6 @@
 * type: tutorial
 * url: https://github.com/SUPERYOSSY/robo-code/lesson2-1
 * imageurl: https://raw.githubusercontent.com/SUPERYOSSY/robo-code/main/images/card-robo2.png
-* position: 4 1
 * tags: くりかえし
 * next: lesson2-2
 
@@ -89,7 +86,6 @@
 * type: tutorial
 * url: https://github.com/SUPERYOSSY/robo-code/lesson2-2
 * imageurl: https://raw.githubusercontent.com/SUPERYOSSY/robo-code/main/images/card-robo2.png
-* position: 3 1
 * tags: くりかえし
 * next: lesson2-3
 
@@ -100,7 +96,6 @@
 * type: tutorial
 * url: https://github.com/SUPERYOSSY/robo-code/lesson2-3
 * imageurl: https://raw.githubusercontent.com/SUPERYOSSY/robo-code/main/images/card-robo2.png
-* position: 2 1
 * tags: くりかえし
 * next: lesson2-4
 
@@ -111,7 +106,6 @@
 * type: tutorial
 * url: https://github.com/SUPERYOSSY/robo-code/lesson2-4
 * imageurl: https://raw.githubusercontent.com/SUPERYOSSY/robo-code/main/images/card-robo2.png
-* position: 1 1
 * tags: くりかえし
 * next: lesson2-5
 
@@ -122,9 +116,12 @@
 * type: tutorial
 * url: https://github.com/SUPERYOSSY/robo-code/lesson2-5
 * imageurl: https://raw.githubusercontent.com/SUPERYOSSY/robo-code/main/images/card-robo2.png
-* position: 0 1
 * tags: チャレンジ
-* next: lesson3-1
+
+## stage3
+
+* name: ステージ3 もし
+* description: 「ゴールに つくまで くりかえす」と「もし まえが かべ なら」で、どんな めいろでも ぬけられる プログラムを つくろう。
 
 ### lesson3-1
 
@@ -133,7 +130,6 @@
 * type: tutorial
 * url: https://github.com/SUPERYOSSY/robo-code/lesson3-1
 * imageurl: https://raw.githubusercontent.com/SUPERYOSSY/robo-code/main/images/card-robo3.png
-* position: 0 2
 * tags: ゴールまで くりかえす
 * next: lesson3-2
 
@@ -144,7 +140,6 @@
 * type: tutorial
 * url: https://github.com/SUPERYOSSY/robo-code/lesson3-2
 * imageurl: https://raw.githubusercontent.com/SUPERYOSSY/robo-code/main/images/card-robo3.png
-* position: 1 2
 * tags: もし
 * next: lesson3-3
 
@@ -155,7 +150,6 @@
 * type: tutorial
 * url: https://github.com/SUPERYOSSY/robo-code/lesson3-3
 * imageurl: https://raw.githubusercontent.com/SUPERYOSSY/robo-code/main/images/card-robo3.png
-* position: 2 2
 * tags: もし
 * next: lesson3-4
 
@@ -166,10 +160,12 @@
 * type: tutorial
 * url: https://github.com/SUPERYOSSY/robo-code/lesson3-4
 * imageurl: https://raw.githubusercontent.com/SUPERYOSSY/robo-code/main/images/card-robo3.png
-* position: 3 2
 * tags: チャレンジ
-* next: lesson4-1
-* edges: 4 2
+
+## stage4
+
+* name: ステージ4 関数
+* description: ほうせきを ぜんぶ ひろうと ゴールが あくよ。よく つかう うごきは 関数に まとめて なまえを つけよう。
 
 ### lesson4-1
 
@@ -178,7 +174,6 @@
 * type: tutorial
 * url: https://github.com/SUPERYOSSY/robo-code/lesson4-1
 * imageurl: https://raw.githubusercontent.com/SUPERYOSSY/robo-code/main/images/card-robo4.png
-* position: 4 3
 * tags: ほうせき
 * next: lesson4-2
 
@@ -189,7 +184,6 @@
 * type: tutorial
 * url: https://github.com/SUPERYOSSY/robo-code/lesson4-2
 * imageurl: https://raw.githubusercontent.com/SUPERYOSSY/robo-code/main/images/card-robo4.png
-* position: 3 3
 * tags: 関数
 * next: lesson4-3
 
@@ -200,7 +194,6 @@
 * type: tutorial
 * url: https://github.com/SUPERYOSSY/robo-code/lesson4-3
 * imageurl: https://raw.githubusercontent.com/SUPERYOSSY/robo-code/main/images/card-robo4.png
-* position: 2 3
 * tags: 関数
 * next: lesson4-4
 
@@ -211,7 +204,6 @@
 * type: tutorial
 * url: https://github.com/SUPERYOSSY/robo-code/lesson4-4
 * imageurl: https://raw.githubusercontent.com/SUPERYOSSY/robo-code/main/images/card-robo4.png
-* position: 1 3
 * tags: 関数・くりかえし
 * next: lesson4-5
 
@@ -222,9 +214,12 @@
 * type: tutorial
 * url: https://github.com/SUPERYOSSY/robo-code/lesson4-5
 * imageurl: https://raw.githubusercontent.com/SUPERYOSSY/robo-code/main/images/card-robo4.png
-* position: 0 3
 * tags: チャレンジ
-* next: lesson5-1
+
+## stage5
+
+* name: ステージ5 へんすう
+* description: かずを 入れて おける はこ「へんすう」で、うずまきの みちを すすもう。
 
 ### lesson5-1
 
@@ -233,7 +228,6 @@
 * type: tutorial
 * url: https://github.com/SUPERYOSSY/robo-code/lesson5-1
 * imageurl: https://raw.githubusercontent.com/SUPERYOSSY/robo-code/main/images/card-robo5.png
-* position: 0 4
 * tags: へんすう
 * next: lesson5-2
 
@@ -244,7 +238,6 @@
 * type: tutorial
 * url: https://github.com/SUPERYOSSY/robo-code/lesson5-2
 * imageurl: https://raw.githubusercontent.com/SUPERYOSSY/robo-code/main/images/card-robo5.png
-* position: 1 4
 * tags: へんすう
 * next: lesson5-3
 
@@ -255,5 +248,4 @@
 * type: tutorial
 * url: https://github.com/SUPERYOSSY/robo-code/lesson5-3
 * imageurl: https://raw.githubusercontent.com/SUPERYOSSY/robo-code/main/images/card-robo5.png
-* position: 2 4
 * tags: チャレンジ
